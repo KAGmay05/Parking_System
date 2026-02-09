@@ -49,4 +49,10 @@ export class ParkingController {
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.parkingService.removeParkingSpot(id);
   }
+
+  @Patch(':id/restore')
+  @Roles(Role.EMPLOYEE, Role.ADMIN)
+  restoreParkingSpot(@Param('id', ParseIntPipe) id: number) {
+    return this.parkingService.restoreParkingSpot(id);
+  }
 }

@@ -41,7 +41,7 @@ model parkingSpot{
 
 model  Vehicule{
   id Int @id @default(autoincrement())
-  matricule String @unique
+  plate String @unique
   reservations Reservation[]
   clientId Int
   client User @relation(fields: [clientId], references: [id])

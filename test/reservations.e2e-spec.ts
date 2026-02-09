@@ -148,22 +148,23 @@ describe('Reservations E2E', () => {
         .expect(400);
     });
 
-    it('ERROR 400: startTime en el pasado (no se valida en backend)', async () => {
-      const pastDate = new Date();
-      pastDate.setDate(pastDate.getDate() - 1);
-      const endTime = getFutureDate(1);
+it('ERROR 400: startTime en el pasado', async () => {
+  const pastDate = new Date();
+  pastDate.setDate(pastDate.getDate() - 1); // Ayer
+  const endTime = new Date();
+  endTime.setDate(endTime.getDate() - 1);
+  endTime.setHours(endTime.getHours() + 2);
 
-      // El servicio actualmente NO valida fechas pasadas, retorna 201
-      await request(app.getHttpServer())
-        .post('/app/reservations')
-        .set('Cookie', `jwt=${clientToken}`)
-        .send({
-          vehiculeId: 1,
-          startTime: pastDate.toISOString(),
-          endTime: endTime.toISOString(),
-        })
-        .expect(201);
-    });
+  await request(app.getHttpServer())
+    .post('/app/reservations')
+    .set('Cookie', `jwt=${clientToken}`)
+    .send({
+      vehiculeId: 1,
+      startTime: pastDate.toISOString(),
+      endTime: endTime.toISOString(),
+    })
+    .expect(400); 
+});
 
     it('ERROR 409: reserva solapada con otra existente', async () => {
       const startTime = getFutureDate(30);

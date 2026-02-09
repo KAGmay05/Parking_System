@@ -7,17 +7,15 @@ import { UpdateVehiculeDto } from './dto/update-vehicule.dto';
 export class VehiculeService {
   constructor(private prisma: PrismaService) {}
 
-  // CREATE
-  create(createVehiculeDto: CreateVehiculeDto) {
+  create(clientId: number, createVehiculeDto: CreateVehiculeDto) {
     return this.prisma.vehicule.create({
       data: {
-        matricule: createVehiculeDto.matricule,
-        clientId: createVehiculeDto.clientId,
+        plate: createVehiculeDto.plate,
+        clientId,
       },
     });
   }
 
-  // FIND ALL ACTIVE
   findAll() {
     return this.prisma.vehicule.findMany({
       include: {
@@ -26,7 +24,6 @@ export class VehiculeService {
     });
   }
 
-  // FIND ONE ACTIVE
   async findOne(id: number) {
     const vehicule = await this.prisma.vehicule.findFirst({
       where: {
@@ -44,7 +41,6 @@ export class VehiculeService {
     return vehicule;
   }
 
-  // UPDATE
   async update(id: number, updateVehiculeDto: UpdateVehiculeDto) {
     const vehicule = await this.prisma.vehicule.findFirst({
       where: {

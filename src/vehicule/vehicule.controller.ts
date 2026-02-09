@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe, UseGuards, Req } from '@nestjs/common';
 import { VehiculeService } from './vehicule.service';
 import { CreateVehiculeDto } from './dto/create-vehicule.dto';
 import { UpdateVehiculeDto } from './dto/update-vehicule.dto';
@@ -11,8 +11,11 @@ export class VehiculeController {
   constructor(private readonly vehiculeService: VehiculeService) {}
 
   @Post()
-  create(@Body() createVehiculeDto: CreateVehiculeDto) {
-    return this.vehiculeService.create(createVehiculeDto);
+  create(
+    @Req() req,
+    @Body() createVehiculeDto: CreateVehiculeDto,) {
+    const clientId = req.user.id;
+    return this.vehiculeService.create(clientId, createVehiculeDto);
   }
 
   @Get()

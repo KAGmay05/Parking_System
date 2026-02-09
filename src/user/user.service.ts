@@ -2,17 +2,21 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from '../prisma/prisma.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UserService {
   constructor(private prisma: PrismaService) {}
 
-  create(createUserDto: CreateUserDto) {
+  async create(createUserDto: CreateUserDto) {
+    
+    const hasshedPassword = await bcrypt.hash(createUserDto.password, 10); // Aquí deberías implementar el hashing de la contraseña
+    
     return this.prisma.user.create({
       data: {
         name: createUserDto.name,
         email: createUserDto.email,
-        password: createUserDto.password,
+        password: hasshedPassword,
         account: createUserDto.account,
         phoneNumber: createUserDto.phoneNumber,
         role: createUserDto.role,

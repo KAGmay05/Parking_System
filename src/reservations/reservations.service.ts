@@ -14,6 +14,19 @@ export class ReservationsService {
   async createReservation (clientId: number, createReservationDto: CreateReservationDto,){
     const { vehiculeId, startTime, endTime } = createReservationDto;
 
+    const start = new Date(startTime);
+    const end = new Date(endTime);
+    const now = new Date();
+
+    if(isNaN(start.getTime()) || isNaN(end.getTime())) 
+      throw new BadRequestException('Fechas inválidas.');
+
+    if(start < now || end < now)
+      throw new BadRequestException('Las fechas no pueden ser en el pasado.');
+
+    if ( start >= end)
+      throw new BadRequestException('Fechas inválidas: la fecha de inicio debe ser anterior a la fecha de fin.');
+
     const vehicule = await this.prisma.vehicule.findUnique({
       where: { id: vehiculeId}, 
       });
@@ -24,15 +37,12 @@ export class ReservationsService {
     if ( vehicule.clientId !== clientId)
       throw new BadRequestException('El vehículo no pertenece al cliente.');
 
-    if ( new Date(startTime) >= new Date(endTime))
-      throw new BadRequestException('Fechas inválidas: la fecha de inicio debe ser anterior a la fecha de fin.');
-
     const overlappingVehicule = await this.prisma.reservation.findFirst({
       where: {
         vehiculeId: createReservationDto.vehiculeId,
         AND: [
-          { startTime: { lt: new Date(endTime) } },
-          { endTime: { gt: new Date(startTime) } }
+          { startTime: { lt: end } },
+          { endTime: { gt: start } }
         ],
       },
     });

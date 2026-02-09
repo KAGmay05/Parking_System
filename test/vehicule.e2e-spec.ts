@@ -61,7 +61,7 @@ describe('Vehicule E2E', () => {
         .expect(200);
 
       expect(res.body).toHaveProperty('id', 1);
-      expect(res.body).toHaveProperty('matricule');
+      expect(res.body).toHaveProperty('plate');
     });
 
     it('should return 404 for non-existent vehicule', async () => {
@@ -80,25 +80,24 @@ describe('Vehicule E2E', () => {
 
   describe('POST /app/vehicules', () => {
     it('should create a vehicule with admin role', async () => {
-      const uniqueMatricule = `TEST-${Date.now()}`;
+      const uniqueplate = `TEST-${Date.now()}`;
       const res = await request(app.getHttpServer())
         .post('/app/vehicules')
         .set('Cookie', `jwt=${adminToken}`)
         .send({
-          matricule: uniqueMatricule,
-          clientId: 1,
+          plate: uniqueplate,
         })
         .expect(201);
 
       expect(res.body).toHaveProperty('id');
-      expect(res.body.matricule).toBe(uniqueMatricule);
+      expect(res.body.plate).toBe(uniqueplate);
     });
 
     it('should fail without authentication', async () => {
       await request(app.getHttpServer())
         .post('/app/vehicules')
         .send({
-          matricule: `TEST-${Date.now()}`,
+          plate: `TEST-${Date.now()}`,
           clientId: 1,
         })
         .expect(401);
@@ -119,18 +118,18 @@ describe('Vehicule E2E', () => {
         .patch('/app/vehicules/1')
         .set('Cookie', `jwt=${adminToken}`)
         .send({
-          matricule: 'UPDATED-001',
+          plate: 'UPDATED-001',
         })
         .expect(200);
 
-      expect(res.body.matricule).toBe('UPDATED-001');
+      expect(res.body.plate).toBe('UPDATED-001');
     });
 
     it('should return 404 for non-existent vehicule', async () => {
       await request(app.getHttpServer())
         .patch('/app/vehicules/99999')
         .set('Cookie', `jwt=${adminToken}`)
-        .send({ matricule: 'TEST' })
+        .send({ plate: 'TEST' })
         .expect(404);
     });
   });

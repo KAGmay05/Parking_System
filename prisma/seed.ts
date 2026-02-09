@@ -4,7 +4,7 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Iniciando seed extensa...');
+  console.log('🌱 Iniciando seed...');
 
   // 🔥 limpiar datos (orden importa)
   await prisma.reservation.deleteMany();
@@ -73,7 +73,7 @@ async function main() {
     vehicules.push(
       await prisma.vehicule.create({
         data: {
-          matricule: `CAR-${i + 1}A`,
+          plate: `CAR-${i + 1}A`,
           clientId: clients[i].id,
         },
       }),
@@ -83,7 +83,7 @@ async function main() {
       vehicules.push(
         await prisma.vehicule.create({
           data: {
-            matricule: `CAR-${i + 1}B`,
+            plate: `CAR-${i + 1}B`,
             clientId: clients[i].id,
           },
         }),
@@ -141,7 +141,7 @@ async function main() {
     },
   });
 
-  console.log('✅ Seed extensa completada');
+  console.log('✅ Seed completada');
 }
 
 main()

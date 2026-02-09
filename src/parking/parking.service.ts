@@ -25,9 +25,6 @@ export class ParkingService {
   });
 
   return spots.map(spot => {
-    const occupied = spot.reservations.some(
-      r => r.startTime <= now && r.endTime >= now,
-    );
 
     const reservations: ReservationInfoDto[] = spot.reservations.map(r => ({
       id: r.id,
@@ -36,12 +33,12 @@ export class ParkingService {
       clientId: r.clientId,
       clientName: r.client.name,
       vehicule: r.vehicule,
-      vehiculeMatricule: r.vehicule.matricule,
+      vehiculePlate: r.vehicule.plate,
     }));
 
     return {
       id: spot.id,
-      occupied,
+      occupied: spot.occupied,
       reservations,
     };
   });
@@ -128,4 +125,23 @@ export class ParkingService {
   });
 }
 
+async restoreParkingSpot(id: number) {
+  const spot = await this.prisma.parkingSpot.findFirst({
+    where: {
+      id,
+      isActive: false,
+    },
+  });
+
+  if (!spot) {
+    throw new NotFoundException('Plaza no encontrada o ya está activa');
+  }
+
+  return this.prisma.parkingSpot.update({
+    where: { id },
+    data: {
+      isActive: true,
+    },
+  });
+}
 }

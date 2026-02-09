@@ -8,7 +8,7 @@ export class ReservationInfoDto {
     clientId: number;
     clientName: string;
     vehicule: Vehicule;
-    vehiculeMatricule: string;
+    vehiculePlate: string;
 }
 
 export class ParkingSpotOccupancyDto {
